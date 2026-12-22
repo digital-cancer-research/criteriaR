@@ -14,28 +14,25 @@
 #' @param eligibility_data A dataframe including a logic column that expresses trial's eligibility as an R expression
 #' @seealso \code{\link{createEligibilityLogic}}
 #' @returns A dataframe with the following additional columns:
-#' - `valid_logic` - (`TRUE` or `FALSE`) - does the expression evaluate a test patient without error?
+#' - `valid_logic` - (`TRUE` or `FALSE`) - does the expression evaluate without error and return a single, non-missing logical value?
 #' - `whitelist` - (`TRUE` or `FALSE`) - does the expression consist entirely of valid tokens?
 #' @details
-#' The only allowed tokens are:
-#'    - `!` (logical NOT)
-#'    - `%in%` (logical NOT)
-#'    - `&` (logical AND)
-#'    - `|` (logical OR)
-#'    - `any` (logical NOT)
-#'    - `patient$condition` (logical NOT)
-#'    - `patient$alteration` (logical NOT)
-#'    - `C` followed by one or more digits
+#' Eligibility expressions are first checked using
+#' [validateLogicTokens()] to identify disallowed tokens.
+#' Expressions that fail token validation are removed.
+#'
+#' Remaining expressions are evaluated against a synthetic patient object to identify execution errors.
+#'
+#' Token validation does not guarantee that an expression is semantically valid or safe to execute.
 #'@export
 checkEligibilityLogic = function(eligibility_data) {
 
-  ## check that each expression adheres to the constraints specified in the instructions to LLM
-  # the only allowed operators are %in%, !, & (not &&) and | (not ||)
-  # the only allowed function is any()
-  # Define allowed pattern
-  allowed_pattern <- "^(\\s*(!|\\(|\\)|%in%|&|\\||any\\(|patient\\$(condition|alteration)|c\\(|\"C\\d+\"|,|\\s)*)+$"
-
-  eligibility_data$whitelist <- grepl(pattern = allowed_pattern, x = eligibility_data$logic)
+  # Check that each expression contains only permitted tokens
+  eligibility_data$whitelist <- vapply(
+    X = eligibility_data$logic,
+    FUN = validateLogicTokens,
+    FUN.VALUE = logical(1)
+  )
 
   ## delete rows containing disallowed terms
   eligibility_data <- eligibility_data |>
@@ -57,15 +54,17 @@ checkEligibilityLogic = function(eligibility_data) {
 
   eligibility_data$valid_logic <- NA
 
-  for(i in 1:nrow(eligibility_data)) {
+  for(i in seq_len(nrow(eligibility_data))) {
     tryCatch({
       # Attempt to evaluate the logic
       result <- criteriaR::evalTrialLogic(patient = test_patient,
                                trial_logic_string = eligibility_data$logic[i])
 
       # If successful, set valid_logic to TRUE
-      eligibility_data$valid_logic[i] <- TRUE
-      # print(result)
+      eligibility_data$valid_logic[i] =
+        is.logical(result) &&
+        length(result) == 1L &&
+        !is.na(result)
     }, error = function(e) {
       # On error, set valid_logic to FALSE
       eligibility_data$valid_logic[i] <- FALSE
@@ -79,7 +78,5 @@ checkEligibilityLogic = function(eligibility_data) {
 
 
   return(eligibility_data)
-
-
 
 }
