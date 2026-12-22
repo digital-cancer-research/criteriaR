@@ -1,3 +1,9 @@
 .Rproj.user
-*.Rd
-*.Rd
+.DS_Store
+.Rhistory
+.RData
+vignettes/*.html
+.DS_Store
+.Rhistory
+data/.DS_Store
+inst/.DS_Store
