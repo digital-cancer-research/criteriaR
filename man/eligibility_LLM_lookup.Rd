@@ -2,7 +2,7 @@
 % Please edit documentation in R/eligibility_LLM_lookup.R
 \name{eligibility_LLM_lookup}
 \alias{eligibility_LLM_lookup}
-\title{Additional lookups of cancer types and alterations using LLM}
+\title{Identify additional cancer types and molecular alterations using a language model}
 \usage{
 eligibility_LLM_lookup(
   eligibility_data,
@@ -12,30 +12,58 @@ eligibility_LLM_lookup(
 )
 }
 \arguments{
-\item{eligibility_data}{A dataframe containing trial information, including columns \code{prompt_1} and \code{prompt_1_output} for storing the LLM-processed output.}
+\item{eligibility_data}{A data frame containing trial information,
+including a \code{prompt_1} column containing prompts for the LLM and a
+\code{prompt_1_output} column containing previously generated responses
+or \code{NA} where a response is required.}
 
-\item{dictionaries}{A list containing two specific dictionaries: \code{cancer_dict} for cancer types and \code{alteration_dict} for molecular dysfunctions.}
+\item{dictionaries}{A list containing \code{cancer_dict} and
+\code{alteration_dict}, both dictionaries compatible with
+\code{quanteda::tokens_lookup()}, used to identify cancer types
+and molecular alterations, respectively.}
 
-\item{llm_endpoint}{The API endpoint URL.}
+\item{llm_endpoint}{The API endpoint URL used to access the language model.}
 
-\item{llm_api_key}{The API key used for authentication.}
+\item{llm_api_key}{The API key used to authenticate requests to the
+language model.}
 }
 \value{
-Returns the input dataframe with additional columns:
+The input data frame augmented with updated LLM outputs
+and two additional list-columns:
 \itemize{
-\item \code{cancer_lookup_llm}: for each trial, a list of NCI thesaurus codes related to cancer types.
-\item \code{moldysf_lookup_llm}: for each trial, a list of NCI thesaurus codes related to molecular dysfunctions.
+\item \code{cancer_lookup_llm}: Cancer type codes identified through dictionary
+lookups of the LLM-generated output.
+\item \code{moldysf_lookup_llm}: Molecular alteration codes identified through
+dictionary lookups of the LLM-generated output.
 }
 }
 \description{
-Prompt language model with trial data to get cancer types and alterations mentioned in trial record.\cr
-This is just a lookup, there is no determination of how these mentions relate to eligibility.\cr
-For each trial, if an identical prompt has already been sent previously and the results stored in a local database, the result from that call will be used, and the language model will not be called again.
-The outputs from the LLM (whether obtained previously or through this function) will be used as the basis for dictionary lookups in order to map to NCI thesaurus codes.
+Uses a language model (LLM) to identify cancer types and molecular
+alterations mentioned in clinical trial records that may not have
+been identified through dictionary-based lookups.
+
+The function identifies mentions of these entities without determining
+their relevance to trial eligibility.
+
+Previously generated LLM outputs are reused where available, avoiding
+unnecessary API calls. The identified terms are subsequently mapped
+to NCI Thesaurus codes using dictionary-based lookups.
 }
 \details{
-Calls the function `callLLM' for which API endpoint and key are required. These are specified as environment variables
+The function calls \code{callLLM()} for trials where \code{prompt_1_output}
+is missing. Existing non-missing responses are retained without
+making additional API calls.
+
+The LLM-generated text is tokenised using \code{quanteda::tokens()}
+and matched against the supplied dictionaries using
+\code{quanteda::tokens_lookup()}.
+
+Cancer types and molecular alterations are identified separately
+using their respective dictionaries.
+
+If an LLM call returns \code{NA}, the function retries after a
+20-second delay.
 }
 \seealso{
-\code{\link{callLLM}}
+\code{\link[=callLLM]{callLLM()}}
 }

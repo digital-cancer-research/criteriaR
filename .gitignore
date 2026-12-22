@@ -7,3 +7,5 @@ vignettes/*.html
 .Rhistory
 data/.DS_Store
 inst/.DS_Store
+/doc/
+/Meta/

@@ -2,24 +2,27 @@
 % Please edit documentation in R/eligibilityLookup.R
 \name{eligibilityLookup}
 \alias{eligibilityLookup}
-\title{Convert trial data to json format and lookup cancer types and alterations using dictionaries}
+\title{Identify cancer types and molecular alterations in trial data using dictionaries}
 \usage{
 eligibilityLookup(json_data, dictionaries)
 }
 \arguments{
-\item{json_data}{A dataframe that includes trial data in column \code{json}, in json format.\cr}
+\item{json_data}{A data frame containing one row per trial, including
+a character column \code{json} containing JSON-formatted trial information.}
 
-\item{dictionaries}{A list of dictionaries including \code{cancer_dict} and \code{alteration_dict}.\cr}
+\item{dictionaries}{A list containing \code{cancer_dict} and \code{alteration_dict}, both dictionaries compatible with \code{quanteda::tokens_lookup()}, used to identify cancer types and molecular alterations, respectively.}
 }
 \value{
-A dataframe, 1 row per trial including new columns with results of lookups:\cr
+The input data frame augmented with two list-columns:
 \itemize{
-\item \code{cancer_lookup}
-\item \code{moldysf_lookup}
+\item \code{cancer_lookup}: Cancer type codes identified through dictionary lookups.
+\item \code{moldysf_lookup}: Molecular alteration codes identified through dictionary lookups.
 }
 }
 \description{
-As a first step towards annotating trial eligibility, convert relevant data to json format, 1 json string per trial.\cr
-Relevant data include condition names, design group titles and descriptions, and eligibility criteria.\cr
-Lookup matches against dictionaries of cancer types and molecular alterations in the json strings.\cr
+Identifies cancer types and molecular alterations in trial data using dictionary-based lookups. The function searches JSON-formatted trial information for terms matching entries in the supplied dictionaries.
+}
+\details{
+The function tokenises the JSON-formatted trial information using \code{quanteda::tokens()} and identifies matching terms using \code{quanteda::tokens_lookup()}.
+Cancer types and molecular alterations are identified separately using their respective dictionaries.
 }

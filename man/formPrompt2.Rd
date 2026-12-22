@@ -17,13 +17,13 @@ formPrompt2(
 and the results from both LLM processing and dictionary lookups for cancer types and
 molecular dysfunctions.}
 
-\item{thesaurus}{A list containing the pruned thesaurus data used for obtaining the Preferred Terms (PTs) corresponding to the identified codes from the lookups.}
+\item{thesaurus}{A list containing a \code{thesaurus} dataframe with \code{code} and \code{PT} columns, used to retrieve the preferred terms corresponding to the identified NCI Thesaurus codes.}
 
-\item{prompt_2_instructions}{(Optional) Instructions to be included at start of prompt. If null, default text from package will be used.}
+\item{prompt_2_instructions}{Optional instructions to include at the beginning of each prompt. If NULL, the package default is used.}
 
-\item{prompt_2_example_1}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+\item{prompt_2_example_1}{Optional first example containing input, reasoning and expected output. If NULL, the package default is used.}
 
-\item{prompt_2_example_2}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+\item{prompt_2_example_2}{Optional second example containing input, reasoning and expected output. If NULL, the package default is used.}
 }
 \value{
 Returns the input dataframe augmented with additional columns:
@@ -37,13 +37,13 @@ Returns the input dataframe augmented with additional columns:
 }
 \description{
 For each trial, form a second prompt that will be sent to the language model.\cr
-The second prompt will instruct the language model to generate an R expression (1 per treatment arm) that evaluates a patient object and returns TRUE (i.e. eligible) or FALSE (i.e. ineligible)\cr
+The second prompt instructs the language model to generate an R expression for each treatment arm. Each expression is intended to evaluate a patient object and return TRUE (eligible) or FALSE (ineligible).\cr
 Each prompt will include:\cr
 \itemize{
 \item Instructions\cr
 \item Examples (with chain of thought reasoning)\cr
 \item A set of cancer types (and their NCI thesaurus codes) that are potentially relevant to eligibility\cr
-\item A set of alterations (and their NCI thesaurus codes) that are potentially relevant to eligibilty\cr
+\item A set of alterations (and their NCI thesaurus codes) that are potentially relevant to eligibility\cr
 \item The trial information (json format)\cr
 }
 }
@@ -51,11 +51,11 @@ Each prompt will include:\cr
 \itemize{
 \item Uses few-shot prompting with chain of thought reasoning.\cr
 \item Prompts are formed by concatenating instructions, examples, and trial data.\cr
-\item Instructions and examples are configurable, and should be stored as text files in the following relative paths:\cr
+\item Instructions and examples can be supplied as function arguments. If omitted, defaults are loaded from the following files included in the installed package:
 \itemize{
-\item \code{inst/prompts/prompt_2_instructions.txt}
-\item \code{inst/prompts/prompt_2_example_1.txt}
-\item \code{inst/prompts/prompt_2_example_2.txt}
+\item \code{prompts/prompt_2_instructions.txt}
+\item \code{prompts/prompt_2_example_1.txt}
+\item \code{prompts/prompt_2_example_2.txt}#'
 }
 }
 }

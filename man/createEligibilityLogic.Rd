@@ -2,26 +2,47 @@
 % Please edit documentation in R/createEligibilityLogic.R
 \name{createEligibilityLogic}
 \alias{createEligibilityLogic}
-\title{Use LLM to generate R expressions that evaluate trial eligibility}
+\title{Generate trial eligibility logic using a language model}
 \usage{
 createEligibilityLogic(eligibility_data, llm_endpoint, llm_api_key)
 }
 \arguments{
-\item{eligibility_data}{A dataframe including columns \code{prompt_2} and \code{prompt_2_output}}
+\item{eligibility_data}{A data frame containing trial information,
+including a \code{prompt_2} column containing prompts for the LLM and a
+\code{prompt_2_output} column containing previously generated responses
+or \code{NA} where a response is required.}
 
-\item{llm_endpoint}{The API endpoint URL.}
+\item{llm_endpoint}{The API endpoint URL used to access the language model.}
 
-\item{llm_api_key}{The API key used for authentication.}
+\item{llm_api_key}{The API key used to authenticate requests to the
+language model.}
 }
 \value{
-The input dataframe with the \code{prompt_2_output} column updated with the generated logic from the LLM. For treatment arms that already have an output (or where no relevant terms are mentioned (because an identical prompt2 has been used before) the original response is preserved.
+The input data frame with the \code{prompt_2_output} column
+updated with LLM-generated eligibility logic.
+Existing non-missing responses are preserved. Rows with missing
+prompts are skipped.
 }
 \description{
-Based on the prompts formed in the previous step, generate R expressions (1 per treatment arm) that evaluate a patient object and return either \code{TRUE} (eligibile) or \code{FALSE} (ineligible)
+Uses a language model (LLM) to generate R expressions defining
+trial eligibility criteria. The expressions are intended to evaluate
+a patient object and return TRUE (eligible) or FALSE (ineligible)
+for each treatment arm.
 }
 \details{
-Calls the function `callLLM' for which API endpoint and key are required. These are specified as environment variables
+The function calls \code{callLLM()} for rows where \code{prompt_2_output}
+is missing and a valid \code{prompt_2} is available.
+
+Markdown code fences (\verb{```json} and \verb{```}) are removed from
+the LLM response before it is stored.
+
+If an LLM call returns \code{NA}, the function makes up to three
+additional attempts, with a 20-second delay between attempts.
+If all attempts fail, a warning is issued and the output remains \code{NA}.
+
+The function does not validate or execute the generated R expressions.
+These should be validated before subsequent evaluation.
 }
 \seealso{
-\code{\link{callLLM}}
+\code{\link[=callLLM]{callLLM()}}
 }

@@ -2,19 +2,48 @@
 % Please edit documentation in R/checkPrompt1Outputs.R
 \name{checkPrompt1Outputs}
 \alias{checkPrompt1Outputs}
-\title{Check whether first prompts have already been used}
+\title{Check for previously generated LLM responses to first prompts}
 \usage{
 checkPrompt1Outputs(latest_prompts, db_path)
 }
 \arguments{
-\item{latest_prompts}{A dataframe that includes prompt1 values formed during the previous step.}
+\item{latest_prompts}{A data frame containing trial information,
+including \code{nct_id} (clinical trial identifier) and \code{prompt_1}
+(the first prompt generated for the LLM).}
 
-\item{db_path}{Path to a SQLite database - if the database includes an \code{eligibility} table, this function will check if a prompt has been used before}
+\item{db_path}{Path to a SQLite database containing previously
+processed trial information. The database should contain an
+\code{eligibility} table with \code{nct_id}, \code{prompt_1} and
+\code{prompt_1_output} columns.}
 }
 \value{
-A dataframe with an additional column \code{prompt_1_output}. This column is filled with NA by default, but includes previous responses if prompt1 has already been sent previously.
+The input data frame with an additional column:
+\itemize{
+\item \code{prompt_1_output}: Previously generated LLM responses where
+matching prompts are found in the database, or \code{NA} otherwise.
+}
 }
 \description{
-If the pipeline has been run before, check for each trial whether an identical prompt1 has been sent to LLM before.\cr
-If an identical prompt has been sent previously, use the output from that call in order to reduce the number of calls that will go the the LLM during the next step of the pipeline.\cr
+Checks whether prompts generated for clinical trials have previously
+been processed by a language model (LLM).
+
+For each trial, the function searches a local SQLite database for
+a previously stored prompt matching both the trial identifier
+and the current prompt text.
+
+Where a match is found, the previously generated LLM response is
+retrieved and reused, reducing unnecessary API calls in subsequent
+pipeline steps.
+}
+\details{
+The function connects to the SQLite database specified by \code{db_path}
+and searches the \code{eligibility} table for previously processed prompts.
+
+If the database file or \code{eligibility} table does not exist,
+the input data frame is returned with \code{prompt_1_output} set to \code{NA}.
+
+Prompts are matched using both the clinical trial identifier
+(\code{nct_id}) and the exact prompt text (\code{prompt_1}).
+
+The function does not call the LLM or modify the database.
 }

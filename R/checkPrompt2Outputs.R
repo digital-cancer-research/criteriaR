@@ -2,17 +2,49 @@
 #
 # Licensed under a software academic use license provided with this software package (the "License");
 # you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at [link to package location of the license]
+# You may obtain a copy of the License at https://github.com/digital-cancer-research/criteriaR
 # For commercial use, please contact Cancer Research Horizons at crh-cpmarketing@cancer.org.uk
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
-#' Check whether second prompts have already been used
+
+#' Check for previously generated LLM responses to second prompts
+#'
 #' @description
-#' If the pipeline has been run before, check for each trial whether an identical prompt2 has been sent to LLM before.\cr
-#' If an identical prompt has been sent previously, use the output from that call in order to reduce the number of calls that will go the the LLM during the next step of the pipeline.\cr
-#' @param latest_prompts A dataframe that includes prompt2 values formed during the previous step.
-#' @param db_path Path to a SQLite database - if the database includes an `eligibility` table, this function will check if a prompt has been used before
-#' @returns A dataframe with an additional column `prompt_2_output`. This column is filled with NA by default, but includes previous responses if prompt2 has already been sent previously.
+#' Checks whether second prompts generated for clinical trials have
+#' previously been processed by a language model (LLM).
+#'
+#' For each trial, the function searches a local SQLite database for
+#' a previously stored prompt matching both the trial identifier
+#' and the current prompt text.
+#'
+#' Where a match is found, the previously generated LLM response is
+#' retrieved and reused, reducing unnecessary API calls in subsequent
+#' pipeline steps.
+#'
+#' @param latest_prompts A data frame containing trial information,
+#' including `nct_id` (clinical trial identifier) and `prompt_2`
+#' (the second prompt generated for the LLM).
+#' @param db_path Path to a SQLite database containing previously
+#' processed trial information. The database should contain an
+#' `eligibility` table with `nct_id`, `prompt_2` and
+#' `prompt_2_output` columns.
+#'
+#' @returns The input data frame with an additional column:
+#' - `prompt_2_output`: Previously generated LLM responses where
+#'   matching prompts are found in the database, or `NA` otherwise.
+#'
+#' @details
+#' The function connects to the SQLite database specified by `db_path`
+#' and searches the `eligibility` table for previously processed prompts.
+#'
+#' If the database file or `eligibility` table does not exist,
+#' the input data frame is returned with `prompt_2_output` set to `NA`.
+#'
+#' Prompts are matched using both the clinical trial identifier
+#' (`nct_id`) and the exact prompt text (`prompt_2`).
+#'
+#' The function does not call the LLM or modify the database.
+#'
 #' @export
 checkPrompt2Outputs <- function(latest_prompts, db_path) {
 
@@ -26,6 +58,7 @@ checkPrompt2Outputs <- function(latest_prompts, db_path) {
   }
 
   sqlite_con <- DBI::dbConnect(RSQLite::SQLite(), db_path)
+  on.exit(DBI::dbDisconnect(sqlite_con), add = TRUE)
 
   ## if eligibility table does not exist in DB, just return the table
   table_names = DBI::dbListTables(sqlite_con)
@@ -34,24 +67,19 @@ checkPrompt2Outputs <- function(latest_prompts, db_path) {
   }
 
 
-  for(i in 1:nrow(latest_prompts)) {
+  for (i in seq_len(nrow(latest_prompts))) {
     study_id <- latest_prompts$nct_id[i]
     latest_prompt_2 = latest_prompts$prompt_2[i]
 
-    stored_prompt_2 <- DBI::dbGetQuery(sqlite_con, paste0('SELECT DISTINCT prompt_2 FROM eligibility e WHERE e.nct_id = "', study_id, '"')) |> dplyr::pull(prompt_2)
+    stored_output <- DBI::dbGetQuery(
+      sqlite_con,
+      "SELECT DISTINCT prompt_2_output FROM eligibility WHERE nct_id = ? AND prompt_2 = ? AND prompt_2_output IS NOT NULL",
+      params = list(study_id, latest_prompt_2)
+    )
 
-    if(length(stored_prompt_2) == 0) next
-
-
-    if(stored_prompt_2 == latest_prompt_2) {
-      stored_prompt_2_output <- DBI::dbGetQuery(sqlite_con, paste0('SELECT DISTINCT prompt_2_output FROM eligibility e WHERE e.nct_id = "', study_id, '"')) |>
-        dplyr::pull(prompt_2_output)
-
-      if(length(stored_prompt_2_output) == 0) next
-
-      latest_prompts$prompt_2_output[i] <- stored_prompt_2_output      ## use the stored output from last time this prompt was called
+    if (nrow(stored_output) == 1) {
+      latest_prompts$prompt_2_output[i] <- stored_output$prompt_2_output[1]}      ## use the stored output from last time this prompt was called
     }
-  }
 
   return(latest_prompts)
 }

@@ -4,10 +4,11 @@ Version: 1.0.0
 Authors@R: 
     person("Paul", "O'Regan", , "paul.oregan@cruk.manchester.ac.uk", role = c("aut", "cre"))
 Description: a set of functions that work together to download and annotate clinical trial records to enable eligibility assessment at scale.
-License: file LICENSE
+License: file LICENSE.md
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
+VignetteBuilder: knitr
 Imports: 
     DBI,
     dplyr,
@@ -17,4 +18,8 @@ Imports:
     quanteda,
     readr,
     RSQLite,
-    tibble
+    tibble, 
+    tidyr
+Suggests:
+    knitr,
+    rmarkdown

@@ -13,32 +13,33 @@ formPrompt1(
 )
 }
 \arguments{
-\item{eligibility_data}{A dataframe containing trial information in JSON format.}
+\item{eligibility_data}{A dataframe containing trial information, including a \code{json} column with JSON-formatted trial data.}
 
-\item{prompt_1_instructions}{(Optional) Instructions to be included at start of prompt. If null, default text from package will be used.}
+\item{prompt_1_instructions}{Optional instructions to include at the beginning of each prompt. If NULL, the package default is used.}
 
-\item{prompt_1_example_1}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+\item{prompt_1_example_1}{Optional first example containing input, reasoning and expected output. If NULL, the package default is used.}
 
-\item{prompt_1_example_2}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+\item{prompt_1_example_2}{Optional second example containing input, reasoning and expected output. If NULL, the package default is used.}
 
-\item{prompt_1_example_3}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+\item{prompt_1_example_3}{Optional third example containing input, reasoning and expected output. If NULL, the package default is used.}
 }
 \value{
 The input dataframe with an additional column, \code{prompt_1}, which contains the fully formed prompts for the LLM.
 }
 \description{
-In addition to dictionary based lookups of cancer types and alterations in trial data, form prompts (1 per trial) that will send the trial data to language model in order to identify additional matches.\cr
+Forms an initial prompt for each trial to identify cancer types and molecular alterations relevant to eligibility that may not have been identified through dictionary-based lookups. Each prompt combines instructions, examples and trial information for submission to a language model.
 }
 \details{
 \itemize{
-\item Uses few-shot prompting with chain of thought reasoning.\cr
-\item Prompts are formed by concatenating instructions, examples, and trial data.\cr
-\item Instructions and examples are stored at the following relative paths:\cr
+\item Uses few-shot prompting with chain-of-thought reasoning.
+\item Prompts are formed by concatenating instructions, examples and trial data.
+\item Instructions and examples can be supplied as function arguments.
+\item If omitted, defaults are loaded from the following files included in the installed package:
 \itemize{
-\item \code{inst/prompts/prompt_1_instructions.txt}
-\item \code{dinst/prompts/prompt_1_example_1.txt}
-\item \code{inst/prompts/prompt_1_example_2.txt}
-\item \code{inst/prompts/prompt_1_example_3.txt}
+\item \code{prompts/prompt_1_instructions.txt}
+\item \code{prompts/prompt_1_example_1.txt}
+\item \code{prompts/prompt_1_example_2.txt}
+\item \code{prompts/prompt_1_example_3.txt}
 }
 }
 }

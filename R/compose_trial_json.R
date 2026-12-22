@@ -2,17 +2,51 @@
 #
 # Licensed under a software academic use license provided with this software package (the "License");
 # you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at [link to package location of the license]
+# You may obtain a copy of the License at https://github.com/digital-cancer-research/criteriaR
 # For commercial use, please contact Cancer Research Horizons at crh-cpmarketing@cancer.org.uk
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
-#' Convert trial data to json format and lookup cancer types and alterations using dictionaries
+
+#' Convert clinical trial information to JSON format
 #'
 #' @description
-#' As a first step towards annotating trial eligibility, convert relevant data to json format, 1 json string per trial.\cr
-#' Relevant data include condition names, design group titles and descriptions, and eligibility criteria.\cr
-#' @param trial_data A list of dataframes containing raw clinical trial data.\cr
-#' @returns A dataframe, 1 row per trial including JSON-structured data\cr
+#' Combines clinical trial eligibility criteria, condition names,
+#' and treatment arm titles and descriptions into JSON-formatted
+#' trial records.
+#'
+#' The function generates a JSON string for each row in the
+#' eligibility data, incorporating the corresponding condition
+#' and treatment arm information.
+#'
+#' @param trial_data A list containing three data frames:
+#' - `eligibilities`: Trial eligibility information, including
+#'   `nct_id` and `criteria` columns.
+#' - `conditions`: Trial conditions, including `nct_id`
+#'   and `name` columns.
+#' - `design_groups`: Trial treatment arms, including `nct_id`,
+#'   `title` and `description` columns.
+#'
+#' @returns A data frame containing the following columns:
+#' - `nct_id`: Clinical trial identifier.
+#' - `criteria`: Trial eligibility criteria.
+#' - `conditions`: A list-column containing condition names.
+#' - `design_groups`: A list-column containing treatment arm
+#'   titles and descriptions.
+#' - `json`: A character column containing JSON-formatted
+#'   trial information.
+#'
+#' @details
+#' Condition names and treatment arm information are grouped by
+#' clinical trial identifier (`nct_id`) and joined to the
+#' eligibility data.
+#'
+#' The combined information is converted to JSON using
+#' `jsonlite::toJSON()` with `auto_unbox = TRUE`.
+#'
+#' The function preserves the rows in the eligibility data.
+#' If multiple eligibility records exist for the same trial,
+#' multiple JSON records will be generated.
+#'
 #' @export
 compose_trial_json = function(trial_data) {
   eligibilities = trial_data$eligibilities

@@ -1,7 +1,12 @@
 ---
 title: "criteriaR pipeline example"
-output: html_document
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{criteriaR pipeline example}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
+
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
@@ -198,7 +203,7 @@ trial_annotations = criteriaR::unnestEligibilityLogic(eligibility_data = trial_a
 ## check whether expressions are valid, and contain only allowed content
 trial_annotations = criteriaR::checkEligibilityLogic(eligibility_data = trial_annotations)
 
-## flatten list-columns and save to DB
+## flatten list-columns
 trial_annotations <- trial_annotations |>
     dplyr::mutate(
       across(c(cancer_lookup, moldysf_lookup, cancer_lookup_llm, moldysf_lookup_llm, cancer_lookups_combined, moldysf_lookups_combined), ~ purrr::map_chr(., ~ paste(., collapse = "|")))) |>

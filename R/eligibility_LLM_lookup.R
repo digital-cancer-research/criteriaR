@@ -2,27 +2,61 @@
 #
 # Licensed under a software academic use license provided with this software package (the "License");
 # you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at [link to package location of the license]
+# You may obtain a copy of the License at https://github.com/digital-cancer-research/criteriaR
 # For commercial use, please contact Cancer Research Horizons at crh-cpmarketing@cancer.org.uk
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
-#' Additional lookups of cancer types and alterations using LLM
+
+#' Identify additional cancer types and molecular alterations using a language model
 #'
 #' @description
-#' Prompt language model with trial data to get cancer types and alterations mentioned in trial record.\cr
-#' This is just a lookup, there is no determination of how these mentions relate to eligibility.\cr
-#' For each trial, if an identical prompt has already been sent previously and the results stored in a local database, the result from that call will be used, and the language model will not be called again.
-#' The outputs from the LLM (whether obtained previously or through this function) will be used as the basis for dictionary lookups in order to map to NCI thesaurus codes.
-#' @param eligibility_data A dataframe containing trial information, including columns `prompt_1` and `prompt_1_output` for storing the LLM-processed output.
-#' @param dictionaries A list containing two specific dictionaries: `cancer_dict` for cancer types and `alteration_dict` for molecular dysfunctions.
-#' @param llm_endpoint The API endpoint URL.
-#' @param llm_api_key The API key used for authentication.
-#' @returns Returns the input dataframe with additional columns:
-#' - `cancer_lookup_llm`: for each trial, a list of NCI thesaurus codes related to cancer types.
-#' - `moldysf_lookup_llm`: for each trial, a list of NCI thesaurus codes related to molecular dysfunctions.
+#' Uses a language model (LLM) to identify cancer types and molecular
+#' alterations mentioned in clinical trial records that may not have
+#' been identified through dictionary-based lookups.
+#'
+#' The function identifies mentions of these entities without determining
+#' their relevance to trial eligibility.
+#'
+#' Previously generated LLM outputs are reused where available, avoiding
+#' unnecessary API calls. The identified terms are subsequently mapped
+#' to NCI Thesaurus codes using dictionary-based lookups.
+#'
+#' @param eligibility_data A data frame containing trial information,
+#' including a `prompt_1` column containing prompts for the LLM and a
+#' `prompt_1_output` column containing previously generated responses
+#' or `NA` where a response is required.
+#' @param dictionaries A list containing `cancer_dict` and
+#' `alteration_dict`, both dictionaries compatible with
+#' `quanteda::tokens_lookup()`, used to identify cancer types
+#' and molecular alterations, respectively.
+#' @param llm_endpoint The API endpoint URL used to access the language model.
+#' @param llm_api_key The API key used to authenticate requests to the
+#' language model.
+#'
+#' @returns The input data frame augmented with updated LLM outputs
+#' and two additional list-columns:
+#' - `cancer_lookup_llm`: Cancer type codes identified through dictionary
+#'   lookups of the LLM-generated output.
+#' - `moldysf_lookup_llm`: Molecular alteration codes identified through
+#'   dictionary lookups of the LLM-generated output.
+#'
 #' @details
-#' Calls the function `callLLM' for which API endpoint and key are required. These are specified as environment variables
-#' @seealso \code{\link{callLLM}}
+#' The function calls `callLLM()` for trials where `prompt_1_output`
+#' is missing. Existing non-missing responses are retained without
+#' making additional API calls.
+#'
+#' The LLM-generated text is tokenised using `quanteda::tokens()`
+#' and matched against the supplied dictionaries using
+#' `quanteda::tokens_lookup()`.
+#'
+#' Cancer types and molecular alterations are identified separately
+#' using their respective dictionaries.
+#'
+#' If an LLM call returns `NA`, the function retries after a
+#' 20-second delay.
+#'
+#' @seealso [callLLM()]
+#'
 #' @export
 eligibility_LLM_lookup = function(eligibility_data, dictionaries, llm_endpoint,llm_api_key) {
   eligibility_lookups = eligibility_data
@@ -30,7 +64,7 @@ eligibility_LLM_lookup = function(eligibility_data, dictionaries, llm_endpoint,l
   cancertype_dictionary <- dictionaries$cancer_dict
   moldysf_dictionary <- dictionaries$alteration_dict
 
-  for(i in 1:nrow(eligibility_lookups)) {
+  for (i in seq_len(nrow(eligibility_lookups))) {
 
     if(!is.na(eligibility_lookups$prompt_1_output[i])) {
       next
@@ -49,7 +83,9 @@ eligibility_LLM_lookup = function(eligibility_data, dictionaries, llm_endpoint,l
       # Introduce a delay to avoid hitting the rate limit (e.g., 1 second)
       Sys.sleep(20)  # Adjust the duration as needed based on the rate limit
 
-      terms = criteriaR::callLLM(prompt = prompt_1)
+      terms = criteriaR::callLLM(prompt = prompt_1,
+                                 endpoint = llm_endpoint,
+                                 api_key = llm_api_key)
     }
 
     eligibility_lookups$prompt_1_output[i] <- terms

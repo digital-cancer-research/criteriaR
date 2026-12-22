@@ -2,17 +2,51 @@
 % Please edit documentation in R/compose_trial_json.R
 \name{compose_trial_json}
 \alias{compose_trial_json}
-\title{Convert trial data to json format and lookup cancer types and alterations using dictionaries}
+\title{Convert clinical trial information to JSON format}
 \usage{
 compose_trial_json(trial_data)
 }
 \arguments{
-\item{trial_data}{A list of dataframes containing raw clinical trial data.\cr}
+\item{trial_data}{A list containing three data frames:
+\itemize{
+\item \code{eligibilities}: Trial eligibility information, including
+\code{nct_id} and \code{criteria} columns.
+\item \code{conditions}: Trial conditions, including \code{nct_id}
+and \code{name} columns.
+\item \code{design_groups}: Trial treatment arms, including \code{nct_id},
+\code{title} and \code{description} columns.
+}}
 }
 \value{
-A dataframe, 1 row per trial including JSON-structured data\cr
+A data frame containing the following columns:
+\itemize{
+\item \code{nct_id}: Clinical trial identifier.
+\item \code{criteria}: Trial eligibility criteria.
+\item \code{conditions}: A list-column containing condition names.
+\item \code{design_groups}: A list-column containing treatment arm
+titles and descriptions.
+\item \code{json}: A character column containing JSON-formatted
+trial information.
+}
 }
 \description{
-As a first step towards annotating trial eligibility, convert relevant data to json format, 1 json string per trial.\cr
-Relevant data include condition names, design group titles and descriptions, and eligibility criteria.\cr
+Combines clinical trial eligibility criteria, condition names,
+and treatment arm titles and descriptions into JSON-formatted
+trial records.
+
+The function generates a JSON string for each row in the
+eligibility data, incorporating the corresponding condition
+and treatment arm information.
+}
+\details{
+Condition names and treatment arm information are grouped by
+clinical trial identifier (\code{nct_id}) and joined to the
+eligibility data.
+
+The combined information is converted to JSON using
+\code{jsonlite::toJSON()} with \code{auto_unbox = TRUE}.
+
+The function preserves the rows in the eligibility data.
+If multiple eligibility records exist for the same trial,
+multiple JSON records will be generated.
 }
