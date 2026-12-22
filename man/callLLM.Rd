@@ -4,25 +4,35 @@
 \alias{callLLM}
 \title{Call Large Language Model}
 \usage{
-callLLM(prompt)
+callLLM(
+  prompt,
+  endpoint = Sys.getenv("LLM_ENDPOINT"),
+  api_key = Sys.getenv("LLM_API_KEY"),
+  temperature = 0,
+  max_tokens = 1000
+)
 }
 \arguments{
-\item{prompt}{(string) The prompt to be passed to the language model .}
+\item{prompt}{The prompt to be passed to the language model}
+
+\item{endpoint}{The API endpoint URL. Defaults to the value of \code{Sys.getenv("LLM_ENDPOINT")}.}
+
+\item{api_key}{The API key used for authentication. Defaults to \code{Sys.getenv("LLM_API_KEY")}.}
+
+\item{temperature}{Sampling temperature. Higher values (e.g., 0.7) produce more random output. Defaults to 0.}
+
+\item{max_tokens}{The maximum number of tokens to generate in the response. Defaults to 1000}
 }
 \value{
-The response from the model
+A character string containing the generated response, or \code{NA} if the API returns an HTTP status other than 200. Connection errors and unexpected response structures may result in an error.
 }
 \description{
 Call a language model via API
 }
 \details{
-This function requires two environment variables to be set:\cr
-\itemize{
-\item \code{LLM_API_KEY}: The API key used for authentication.\cr
-\item \code{LLM_ENDPOINT}: The full URL endpoint for the API.\cr
-}
-
-Set these environment variables either in your R session using \code{Sys.setenv()}, or permanently in a \code{.Renviron} file.\cr
-
-If either \code{LLM_API_KEY} or \code{LLM_ENDPOINT} is not set, the function will throw an error.\cr
+This function sends a prompt to a language model API (e.g., OpenAI-compatible endpoint) and returns the generated response.
+By default, it reads the API endpoint and key from environment variables, but these can be overridden via function arguments.
+Set these environment variables either in your R session using \code{Sys.setenv()}, or permanently in a \code{.Renviron} file.
+The endpoint must support the expected chat-completions request and response structure. An error is raised if the API endpoint or API key is missing, or if the response does not contain valid generated text.
+Prompts are transmitted to the specified API endpoint - users should ensure that appropriate data protection and governance arrangements are in place before transmitting sensitive information.
 }

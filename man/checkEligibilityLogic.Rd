@@ -12,7 +12,7 @@ checkEligibilityLogic(eligibility_data)
 \value{
 A dataframe with the following additional columns:
 \itemize{
-\item \code{valid_logic} - (\code{TRUE} or \code{FALSE}) - does the expression evaluate a test patient without error?
+\item \code{valid_logic} - (\code{TRUE} or \code{FALSE}) - does the expression evaluate without error and return a single, non-missing logical value?
 \item \code{whitelist} - (\code{TRUE} or \code{FALSE}) - does the expression consist entirely of valid tokens?
 }
 }
@@ -23,17 +23,13 @@ A dataframe with the following additional columns:
 }
 }
 \details{
-The only allowed tokens are:
-\itemize{
-\item \code{!} (logical NOT)
-\item \code{\%in\%} (logical NOT)
-\item \code{&} (logical AND)
-\item \code{|} (logical OR)
-\item \code{any} (logical NOT)
-\item \code{patient$condition} (logical NOT)
-\item \code{patient$alteration} (logical NOT)
-\item \code{C} followed by one or more digits
-}
+Eligibility expressions are first checked using
+\code{\link[=validateLogicTokens]{validateLogicTokens()}} to identify disallowed tokens.
+Expressions that fail token validation are removed.
+
+Remaining expressions are evaluated against a synthetic patient object to identify execution errors.
+
+Token validation does not guarantee that an expression is semantically valid or safe to execute.
 }
 \seealso{
 \code{\link{createEligibilityLogic}}

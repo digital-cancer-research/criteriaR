@@ -4,15 +4,26 @@
 \alias{formPrompt2}
 \title{Form second prompts to go to language model}
 \usage{
-formPrompt2(eligibility_data, thesaurus)
+formPrompt2(
+  eligibility_data,
+  thesaurus,
+  prompt_2_instructions = NULL,
+  prompt_2_example_1 = NULL,
+  prompt_2_example_2 = NULL
+)
 }
 \arguments{
 \item{eligibility_data}{A dataframe containing the initial eligibility criteria data
 and the results from both LLM processing and dictionary lookups for cancer types and
 molecular dysfunctions.}
 
-\item{thesaurus}{A list containing the pruned thesaurus data used for obtaining the
-Preferred Terms (PTs) corresponding to the identified codes from the lookups.}
+\item{thesaurus}{A list containing the pruned thesaurus data used for obtaining the Preferred Terms (PTs) corresponding to the identified codes from the lookups.}
+
+\item{prompt_2_instructions}{(Optional) Instructions to be included at start of prompt. If null, default text from package will be used.}
+
+\item{prompt_2_example_1}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+
+\item{prompt_2_example_2}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
 }
 \value{
 Returns the input dataframe augmented with additional columns:

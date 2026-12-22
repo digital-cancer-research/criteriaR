@@ -4,12 +4,21 @@
 \alias{eligibility_LLM_lookup}
 \title{Additional lookups of cancer types and alterations using LLM}
 \usage{
-eligibility_LLM_lookup(eligibility_data, dictionaries)
+eligibility_LLM_lookup(
+  eligibility_data,
+  dictionaries,
+  llm_endpoint,
+  llm_api_key
+)
 }
 \arguments{
 \item{eligibility_data}{A dataframe containing trial information, including columns \code{prompt_1} and \code{prompt_1_output} for storing the LLM-processed output.}
 
 \item{dictionaries}{A list containing two specific dictionaries: \code{cancer_dict} for cancer types and \code{alteration_dict} for molecular dysfunctions.}
+
+\item{llm_endpoint}{The API endpoint URL.}
+
+\item{llm_api_key}{The API key used for authentication.}
 }
 \value{
 Returns the input dataframe with additional columns:

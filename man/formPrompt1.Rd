@@ -4,10 +4,24 @@
 \alias{formPrompt1}
 \title{Form first prompts to go to Language Model}
 \usage{
-formPrompt1(eligibility_data)
+formPrompt1(
+  eligibility_data,
+  prompt_1_instructions = NULL,
+  prompt_1_example_1 = NULL,
+  prompt_1_example_2 = NULL,
+  prompt_1_example_3 = NULL
+)
 }
 \arguments{
 \item{eligibility_data}{A dataframe containing trial information in JSON format.}
+
+\item{prompt_1_instructions}{(Optional) Instructions to be included at start of prompt. If null, default text from package will be used.}
+
+\item{prompt_1_example_1}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+
+\item{prompt_1_example_2}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
+
+\item{prompt_1_example_3}{(Optional) An example of input, reasoning and expected output. If null, default text from package will be used.}
 }
 \value{
 The input dataframe with an additional column, \code{prompt_1}, which contains the fully formed prompts for the LLM.

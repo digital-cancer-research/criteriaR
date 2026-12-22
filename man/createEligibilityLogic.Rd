@@ -4,10 +4,14 @@
 \alias{createEligibilityLogic}
 \title{Use LLM to generate R expressions that evaluate trial eligibility}
 \usage{
-createEligibilityLogic(eligibility_data)
+createEligibilityLogic(eligibility_data, llm_endpoint, llm_api_key)
 }
 \arguments{
 \item{eligibility_data}{A dataframe including columns \code{prompt_2} and \code{prompt_2_output}}
+
+\item{llm_endpoint}{The API endpoint URL.}
+
+\item{llm_api_key}{The API key used for authentication.}
 }
 \value{
 The input dataframe with the \code{prompt_2_output} column updated with the generated logic from the LLM. For treatment arms that already have an output (or where no relevant terms are mentioned (because an identical prompt2 has been used before) the original response is preserved.
